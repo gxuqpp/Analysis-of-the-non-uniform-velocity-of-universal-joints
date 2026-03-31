@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>单十字轴万向节不等速性分析工具</title>
+<style>
+:root {
+  --bg:     #0d1117;
+  --bg2:    #161b22;
+  --bg3:    #1c2330;
+  --bd:     rgba(255,255,255,0.08);
+  --bd2:    rgba(255,255,255,0.15);
+  --t1:     #e6edf3;
+  --t2:     #8b949e;
+  --t3:     #6e7681;
+  --blue:   #58a6ff;
+  --blue2:  #1f6feb;
+  --green:  #3fb950;
+  --amber:  #d29922;
+  --red:    #f85149;
+  --purple: #bc8cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+
+/* ── header ── */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--bd);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hdr-ico{width:38px;height:38px;background:linear-gradient(135deg,#1f6feb,#388bfd);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr-ico svg{width:20px;height:20px}
+.hdr-title{font-size:16px;font-weight:700;color:var(--t1)}
+.hdr-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.hdr-badge{font-size:11px;color:var(--blue);background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.25);border-radius:6px;padding:4px 10px;white-space:nowrap;font-family:monospace}
+
+/* ── layout ── */
+.main{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 68px)}
+
+/* ── sidebar ── */
+.side{background:var(--bg2);border-right:1px solid var(--bd);padding:20px 16px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.sec-ttl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+
+.alpha-box{text-align:center;padding:14px 10px;background:var(--bg3);border-radius:10px;border:1px solid var(--bd);margin-bottom:12px}
+.alpha-n{font-family:monospace;font-size:46px;font-weight:500;color:var(--blue);line-height:1}
+.alpha-u{font-size:18px;color:var(--t2);margin-left:2px}
+.alpha-lbl{font-size:12px;color:var(--t2);margin-top:4px}
+
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bd2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(88,166,255,.22);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;margin-top:6px;font-family:monospace;font-size:10px;color:var(--t3)}
+
+.preset-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pbtn{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:7px 4px;color:var(--t2);font-family:monospace;font-size:13px;cursor:pointer;text-align:center;transition:.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pbtn:hover{border-color:var(--bd2);color:var(--t1);background:#2d333b}
+.pbtn.on{border-color:var(--blue2);color:var(--blue);background:rgba(31,111,235,.15)}
+
+.ref-list{display:flex;flex-direction:column;gap:5px}
+.ritem{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg3);border-radius:7px;border:1px solid var(--bd);cursor:pointer;transition:.15s;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ritem:hover{border-color:var(--bd2)}
+.ritem.on{background:#1c2330;border-color:var(--bd2)}
+.rswatch{width:22px;height:3px;border-radius:2px;flex-shrink:0}
+.rlbl{font-family:monospace;font-size:12px;color:var(--t2);flex:1}
+.ritem.on .rlbl{color:var(--t1)}
+.rtog{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--t3);flex-shrink:0;transition:.15s;position:relative}
+.ritem.on .rtog{background:var(--blue);border-color:var(--blue)}
+.ritem.on .rtog::after{content:'';position:absolute;width:5px;height:5px;background:#fff;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+.stats-g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sc{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:9px 11px}
+.sc.full{grid-column:1/-1}
+.sc-n{font-size:10px;color:var(--t3);line-height:1.5;margin-bottom:4px}
+.sc-v{font-family:monospace;font-size:16px;font-weight:500;color:var(--t1)}
+.sc-v.hi{color:var(--blue)}
+.sc-v.warn{color:var(--amber)}
+.sc-v.danger{color:var(--red)}
+.sc-u{font-size:11px;color:var(--t2);margin-left:2px}
+
+.fbox{background:var(--bg3);border:1px solid var(--bd);border-left:3px solid var(--blue2);border-radius:0 8px 8px 0;padding:11px 13px;font-family:monospace;font-size:12px;color:var(--t2);line-height:2}
+.fbox .fh{color:var(--blue)}
+.fbox .fd{font-size:10px;color:var(--t3)}
+
+/* ── chart area ── */
+.carea{padding:22px 26px;display:flex;flex-direction:column;gap:16px}
+.chart-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.ctitle{font-size:15px;font-weight:700;color:var(--t1)}
+.cdesc{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5}
+.leg-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.leg-item{display:flex;align-items:center;gap:6px;font-family:monospace;font-size:11px;color:var(--t2);white-space:nowrap}
+.leg-line{display:inline-block;width:22px;height:2px;border-radius:2px;vertical-align:middle}
+
+.cwrap{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:16px;flex:1;position:relative}
+canvas#mc{display:block;width:100%;cursor:crosshair}
+
+.tooltip-box{position:absolute;background:#1c2330;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:9px 13px;pointer-events:none;font-family:monospace;font-size:12px;color:var(--t1);display:none;z-index:10;min-width:180px;line-height:1.8}
+.tooltip-box .tt-hd{font-size:11px;color:var(--t2);margin-bottom:4px;border-bottom:1px solid var(--bd);padding-bottom:4px}
+.tooltip-box .tt-row{display:flex;align-items:center;gap:6px}
+.tt-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.anno-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ac{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:11px 13px}
+.ac-t{font-size:11px;color:var(--t3);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.ac-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ac-b{font-size:12px;color:var(--t2);line-height:1.65}
+.ac-b b{color:var(--t1);font-weight:500}
+
+@media(max-width:860px){
+  .main{grid-template-columns:1fr}
+  .side{border-right:none;border-bottom:1px solid var(--bd)}
+  .anno-g{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .hdr{padding:10px 14px;gap:8px}
+  .hdr-title{font-size:14px}
+  .hdr-sub{font-size:10px}
+  .hdr-badge{font-size:10px;padding:3px 8px}
+  .hdr-ico{width:32px;height:32px}
+  .side{padding:14px 12px;gap:14px}
+  .alpha-n{font-size:36px}
+  .preset-g{grid-template-columns:repeat(3,1fr);gap:5px}
+  .pbtn{padding:8px 4px;font-size:14px}
+  .carea{padding:14px 12px;gap:12px}
+  .stats-g{grid-template-columns:1fr 1fr}
+  .sc-v{font-size:14px}
+  input[type=range]::-webkit-slider-thumb{width:22px;height:22px}
+}
+user-select: none
+</style>
+</head>
+<body>
+
+<!-- header -->
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="hdr-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
+        <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
+        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/>
+        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+      </svg>
+    </div>
+    <div>
+      <div class="hdr-title">单十字轴万向节不等速性分析工具</div>
+      <div class="hdr-sub">《汽车设计》第5版 · 第四章 4.3节 · 万向传动的运动和受力分析</div>
+    </div>
+  </div>
+  <div class="hdr-badge">完全离线 · 零依赖 · 浏览器运行</div>
+</div>
+
+<!-- main -->
+<div class="main">
+
+  <!-- sidebar -->
+  <div class="side">
+
+    <div>
+      <div class="sec-ttl">万向节夹角 α</div>
+      <div class="alpha-box">
+        <div><span class="alpha-n" id="an">15</span><span class="alpha-u">°</span></div>
+        <div class="alpha-lbl">α（主从动轴夹角）</div>
+      </div>
+      <input type="range" id="sl" min="0" max="30" step="1" value="15">
+      <div class="ticks"><span>0°</span><span>5°</span><span>10°</span><span>15°</span><span>20°</span><span>25°</span><span>30°</span></div>
+    </div>
+
+    <div>
+      <div class="sec-ttl">快速预设</div>
+      <div class="preset-g" id="pg">
+        <button class="pbtn" data-v="0">0°</button>
+        <button class="pbtn" data-v="5">5°</button>
+        <button class="pbtn" data-v="8">8°</button>
+        <button class="pbtn on" data-v="15">15°</button>
+        <button class="pbtn" data-v="20">20°</button>
+        <button class="pbtn" data-v="30">30°</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-ttl">叠加参考曲线（点击切换显示）</div>
+      <div class="ref-list" id="rl">
+        <div class="ritem on" data-a="5">
+          <div class="rswatch" style="background:#3fb950"></div>
+          <span class="rlbl">α = 5°</span><div class="rtog"></div>
+        </div>
+        <div class="ritem on" data-a="10">
+          <div class="rswatch" style="background:#d29922"></div>
+          <span class="rlbl">α = 10°</span><div class="rtog"></div>
+        </div>
+        <div class="ritem on" data-a="20">
+          <div class="rswatch" style="background:#f85149"></div>
+          <span class="rlbl">α = 20°</span><div class="rtog"></div>
+        </div>
+        <div class="ritem on" data-a="30">
+          <div class="rswatch" style="background:#bc8cff"></div>
+          <span class="rlbl">α = 30°</span><div class="rtog"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-ttl">实时统计指标</div>
+      <div class="stats-g">
+        <div class="sc">
+          <div class="sc-n">最大滞后量<br>Δφ_max</div>
+          <div><span class="sc-v hi" id="sv-max">—</span><span class="sc-u">°</span></div>
+        </div>
+        <div class="sc">
+          <div class="sc-n">最大超前量<br>|Δφ_min|</div>
+          <div><span class="sc-v hi" id="sv-min">—</span><span class="sc-u">°</span></div>
+        </div>
+        <div class="sc full">
+          <div class="sc-n">不均匀系数 K = sinα·tanα（教材式4-2）</div>
+          <div><span class="sc-v warn" id="sv-k">—</span></div>
+        </div>
+        <div class="sc">
+          <div class="sc-n">峰值位置 φ₁</div>
+          <div><span class="sc-v" id="sv-pos">—</span><span class="sc-u">°</span></div>
+        </div>
+        <div class="sc">
+          <div class="sc-n">每转波峰数</div>
+          <div><span class="sc-v" id="sv-pk">—</span><span class="sc-u">次</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-ttl">关键公式（教材式4-1）</div>
+      <div class="fbox">
+        <div>φ₂ = <span class="fh">atan(tanφ₁·cosα)</span></div>
+        <div class="fd">四段拼接 (0→90→180→270→360°)</div>
+        <div style="margin-top:4px">Δφ = <span class="fh">φ₁ − φ₂</span></div>
+        <div style="margin-top:4px">K = <span class="fh">sinα·tanα</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- chart area -->
+  <div class="carea">
+
+    <div class="chart-hdr">
+      <div>
+        <div class="ctitle">两轴转角差 Δφ = φ₁ − φ₂ 与主动轴转角 φ₁ 的关系</div>
+        <div class="cdesc">正值：从动轴滞后（转得慢）&emsp;负值：从动轴超前（转得快）&emsp;夹角越大，波动越剧烈</div>
+      </div>
+      <div class="leg-row" id="legrow"></div>
+    </div>
+
+    <div class="cwrap" id="cwrap">
+      <canvas id="mc"></canvas>
+      <div class="tooltip-box" id="ttbox">
+        <div class="tt-hd" id="tt-hd">φ₁ = 0°</div>
+        <div id="tt-body"></div>
+      </div>
+    </div>
+
+    <div class="anno-g">
+      <div class="ac">
+        <div class="ac-t"><div class="ac-dot" style="background:#f85149"></div>每转变化两次</div>
+        <div class="ac-b">Δφ 曲线在 0°~360° 内有<b>两个正峰和两个负峰</b>，峰值约在 φ₁ = 45°、135°、225°、315° 附近——这正是十字轴万向节不等速性每转变化两次的本质特征。</div>
+      </div>
+      <div class="ac">
+        <div class="ac-t"><div class="ac-dot" style="background:#d29922"></div>夹角影响规律</div>
+        <div class="ac-b">α = 0° 时 Δφ 恒为零，两轴完全同步。α 增大时，波动幅值以 <b>sinα·tanα</b> 规律急剧增大。教材要求 K ≤ 0.05，即设计时 α 不超过约 <b>12°~13°</b>。</div>
+      </div>
+      <div class="ac">
+        <div class="ac-t"><div class="ac-dot" style="background:#3fb950"></div>工程意义</div>
+        <div class="ac-b">Δφ 波动会在传动轴上产生<b>附加动载荷和弯曲振动</b>，引起噪声和疲劳损坏。双万向节传动（α₁=α₂、叉头同相位）可使两节的不等速性相互抵消，实现等速传动。</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  数据计算  ——  严格按MATLAB逻辑四段拼接
+//  段0 [0,90°]:   φ2 = atan(tan(φ1)*cosA)     → dphi = φ1 - φ2 = c
+//  段1 [90,180°]: MATLAB plot(ai+90, -c)       → dphi = -c
+//  段2 [180,270°]:MATLAB plot(ai+180, c)       → dphi = c
+//  段3 [270,360°]:MATLAB plot(ai+270, -c)      → dphi = -c
+// ════════════════════════════════════════════════
+const PI  = Math.PI;
+const D2R = PI / 180;
+const PTS = 91; // 每段点数（含端点），共 4×91 = 364 点覆盖 0~360°
+
+function seg0(alphaDeg) {
+  // 仅计算第一象限 0→90° 的 Δφ 值（非负）
+  const cosA = Math.cos(alphaDeg * D2R);
+  const arr = [];
+  for (let i = 0; i < PTS; i++) {
+    const phi1 = i * 90 / (PTS - 1); // 0~90°
+    let phi2;
+    if (i === PTS - 1) {
+      phi2 = 90; // tan(90°) → ∞，极限为 90°
+    } else {
+      phi2 = Math.atan(Math.tan(phi1 * D2R) * cosA) / D2R;
+    }
+    arr.push(parseFloat((phi1 - phi2).toFixed(5)));
+  }
+  return arr;
+}
+
+function computeSeries(alphaDeg) {
+  // 返回 {x[], y[]} 对，x = 0~360°
+  const c = seg0(alphaDeg);
+  const xs = [], ys = [];
+  for (let s = 0; s < 4; s++) {
+    const base = s * 90;
+    const sign = (s % 2 === 0) ? 1 : -1;
+    for (let i = 0; i < PTS; i++) {
+      const xi = base + i * 90 / (PTS - 1);
+      const yi = sign * c[i];
+      // 避免重复添加段边界点
+      if (s > 0 && i === 0) continue;
+      xs.push(xi);
+      ys.push(yi);
+    }
+  }
+  return { xs, ys };
+}
+
+// ════════════════════════════════════════════════
+//  图表引擎 —— 纯 Canvas 2D，零依赖
+// ════════════════════════════════════════════════
+const REF_ANGLES = [5, 10, 20, 30];
+const REF_COLORS = ['#3fb950','#d29922','#f85149','#bc8cff'];
+const CUR_COLOR  = '#58a6ff';
+const ZERO_COLOR = 'rgba(255,255,255,0.18)';
+const GRID_COLOR = 'rgba(255,255,255,0.055)';
+const AXIS_COLOR = '#6e7681';
+const TICK_COLOR = '#8b949e';
+
+let curAlpha = 15;
+let refVisible = [true, true, true, true];
+
+// 预计算所有系列
+const refSeries  = REF_ANGLES.map(a => computeSeries(a));
+let   curSeries  = computeSeries(curAlpha);
+
+const canvas = document.getElementById('mc');
+const ctx    = canvas.getContext('2d');
+
+// 鼠标悬停位置
+let mouseX = -1, hoverActive = false;
+
+function resize() {
+  const wrap = document.getElementById('cwrap');
+  const W = wrap.clientWidth - 32;
+  const H = Math.max(350, Math.round(W * 0.45));
+  canvas.width  = W * devicePixelRatio;
+  canvas.height = H * devicePixelRatio;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  draw();
+}
+
+function getYRange() {
+  // 找所有可见系列的 y 范围
+  let ymin = 0, ymax = 0;
+  REF_ANGLES.forEach((_, i) => {
+    if (!refVisible[i]) return;
+    refSeries[i].ys.forEach(v => { if (v < ymin) ymin = v; if (v > ymax) ymax = v; });
+  });
+  curSeries.ys.forEach(v => { if (v < ymin) ymin = v; if (v > ymax) ymax = v; });
+  // 对称扩展，整数 nice tick
+  const ext = Math.max(Math.abs(ymin), Math.abs(ymax));
+  const nice = ext < 0.05 ? 0.1 : ext < 0.5 ? Math.ceil(ext * 10) / 10 : Math.ceil(ext);
+  return { ymin: -nice, ymax: nice };
+}
+
+function draw() {
+  const W = canvas.width  / devicePixelRatio;
+  const H = canvas.height / devicePixelRatio;
+  ctx.clearRect(0, 0, W, H);
+
+  // 边距
+  const ml = 62, mr = 20, mt = 14, mb = 46;
+  const pw = W - ml - mr;
+  const ph = H - mt - mb;
+
+  const xmin = 0, xmax = 360;
+  const { ymin, ymax } = getYRange();
+
+  function px(x) { return ml + (x - xmin) / (xmax - xmin) * pw; }
+  function py(y) { return mt + (1 - (y - ymin) / (ymax - ymin)) * ph; }
+
+  // ── 背景网格 ──
+  ctx.strokeStyle = GRID_COLOR;
+  ctx.lineWidth = 1;
+  // 垂直格线：每45°一根
+  for (let x = 0; x <= 360; x += 45) {
+    const cx = px(x);
+    ctx.beginPath(); ctx.moveTo(cx, mt); ctx.lineTo(cx, mt + ph); ctx.stroke();
+  }
+  // 水平格线：均匀5~6根
+  const yStep = (ymax - ymin) / 4;
+  for (let i = 0; i <= 4; i++) {
+    const y = ymin + i * yStep;
+    const cy = py(y);
+    ctx.beginPath(); ctx.moveTo(ml, cy); ctx.lineTo(ml + pw, cy); ctx.stroke();
+  }
+
+  // ── 零轴 ──
+  ctx.strokeStyle = ZERO_COLOR;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 4]);
+  const cy0 = py(0);
+  ctx.beginPath(); ctx.moveTo(ml, cy0); ctx.lineTo(ml + pw, cy0); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── 参考曲线 ──
+  REF_ANGLES.forEach((_, i) => {
+    if (!refVisible[i]) return;
+    const { xs, ys } = refSeries[i];
+    ctx.strokeStyle = REF_COLORS[i];
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.globalAlpha = 0.7;
+    ctx.beginPath();
+    xs.forEach((x, j) => {
+      const cx = px(x), cy = py(ys[j]);
+      j === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+  });
+
+  // ── 当前曲线 ──
+  {
+    const { xs, ys } = curSeries;
+    ctx.strokeStyle = CUR_COLOR;
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = 'rgba(88,166,255,0.35)';
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    xs.forEach((x, j) => {
+      const cx = px(x), cy = py(ys[j]);
+      j === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  // ── 悬停竖线 ──
+  if (hoverActive && mouseX >= ml && mouseX <= ml + pw) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(mouseX, mt); ctx.lineTo(mouseX, mt + ph); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ── 轴线 ──
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph + 4); // y轴
+  ctx.moveTo(ml - 4, mt + ph); ctx.lineTo(ml + pw, mt + ph); // x轴
+  ctx.stroke();
+
+  // ── X 轴刻度和标签 ──
+  ctx.fillStyle = TICK_COLOR;
+  ctx.font = '11px monospace';
+  ctx.textAlign = 'center';
+  for (let x = 0; x <= 360; x += 45) {
+    const cx = px(x);
+    ctx.beginPath();
+    ctx.moveTo(cx, mt + ph); ctx.lineTo(cx, mt + ph + 5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillText(x + '°', cx, mt + ph + 17);
+  }
+
+  // ── Y 轴刻度和标签 ──
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = ymin + i * yStep;
+    const cy = py(y);
+    ctx.beginPath();
+    ctx.moveTo(ml - 5, cy); ctx.lineTo(ml, cy);
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+    const lbl = Math.abs(y) < 1e-9 ? '0°' : y.toFixed(ymax < 1 ? 2 : 1) + '°';
+    ctx.fillStyle = TICK_COLOR;
+    ctx.font = '11px monospace';
+    ctx.fillText(lbl, ml - 8, cy + 4);
+  }
+
+  // ── 轴标题 ──
+  ctx.fillStyle = AXIS_COLOR;
+  ctx.font = '12px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('主动轴转角  φ₁ / °', ml + pw / 2, H - 6);
+
+  ctx.save();
+  ctx.translate(13, mt + ph / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center';
+  ctx.fillText('转角差  Δφ = φ₁ − φ₂  / °', 0, 0);
+  ctx.restore();
+
+  // ── 坐标范围存储（给悬停用）──
+  canvas._chart = { ml, mr, mt, mb, pw, ph, px, py, xmin, xmax, ymin, ymax, W, H };
+}
+
+// ════════════════════════════════════════════════
+//  悬停 Tooltip
+// ════════════════════════════════════════════════
+function interpY(series, x01) {
+  // x01 为 0~1 的归一化位置，线性插值
+  const { xs, ys } = series;
+  const xVal = x01 * 360;
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (xs[mid] <= xVal) lo = mid; else hi = mid;
+  }
+  if (lo === hi) return ys[lo];
+  const t = (xVal - xs[lo]) / (xs[hi] - xs[lo]);
+  return ys[lo] + t * (ys[hi] - ys[lo]);
+}
+
+canvas.addEventListener('mousemove', e => {
+  const ch = canvas._chart;
+  if (!ch) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  mouseX = mx;
+  hoverActive = (mx >= ch.ml && mx <= ch.ml + ch.pw && my >= ch.mt && my <= ch.mt + ch.ph);
+  draw();
+
+  if (!hoverActive) { document.getElementById('ttbox').style.display = 'none'; return; }
+
+  const x01 = (mx - ch.ml) / ch.pw;
+  const xVal = x01 * 360;
+
+  const tt = document.getElementById('ttbox');
+  const hd = document.getElementById('tt-hd');
+  const bd = document.getElementById('tt-body');
+
+  hd.textContent = 'φ₁ = ' + xVal.toFixed(1) + '°';
+
+  let html = '';
+  const curY = interpY(curSeries, x01);
+  html += `<div class="tt-row"><div class="tt-dot" style="background:${CUR_COLOR}"></div>α = ${curAlpha}°　Δφ = <b>${curY.toFixed(4)}°</b></div>`;
+  REF_ANGLES.forEach((a, i) => {
+    if (!refVisible[i]) return;
+    const y = interpY(refSeries[i], x01);
+    html += `<div class="tt-row"><div class="tt-dot" style="background:${REF_COLORS[i]}"></div>α = ${a}°　Δφ = ${y.toFixed(4)}°</div>`;
+  });
+  bd.innerHTML = html;
+
+  // 定位 tooltip
+  const wrapRect = document.getElementById('cwrap').getBoundingClientRect();
+  const tx = e.clientX - wrapRect.left + 14;
+  const ty = e.clientY - wrapRect.top - 40;
+  const ttW = 200;
+  const finalX = tx + ttW > wrapRect.width - 16 ? tx - ttW - 24 : tx;
+  tt.style.left = finalX + 'px';
+  tt.style.top  = Math.max(4, ty) + 'px';
+  tt.style.display = 'block';
+});
+
+canvas.addEventListener('mouseleave', () => {
+  hoverActive = false;
+  mouseX = -1;
+  document.getElementById('ttbox').style.display = 'none';
+  draw();
+});
+
+// ════════════════════════════════════════════════
+//  统计计算
+// ════════════════════════════════════════════════
+function updateStats(alpha) {
+  const a = alpha * Math.PI / 180;
+  const K = Math.sin(a) * Math.tan(a);
+
+  // Δφ_max 在第一象限（段0）找最大值，位置在 45° 附近
+  const c = seg0(alpha);
+  let maxV = 0, maxPos = 45;
+  c.forEach((v, i) => {
+    if (v > maxV) { maxV = v; maxPos = i * 90 / (PTS - 1); }
+  });
+
+  document.getElementById('sv-max').textContent = maxV.toFixed(3);
+  document.getElementById('sv-min').textContent = maxV.toFixed(3);
+
+  const el = document.getElementById('sv-k');
+  el.textContent = K.toFixed(5);
+  el.className = 'sc-v ' + (K < 0.02 ? 'hi' : K < 0.05 ? 'warn' : 'danger');
+
+  document.getElementById('sv-pos').textContent = alpha === 0 ? '—' : maxPos.toFixed(1);
+  document.getElementById('sv-pk').textContent  = alpha === 0 ? '0' : '4';
+}
+
+// ════════════════════════════════════════════════
+//  图例
+// ════════════════════════════════════════════════
+function buildLegend(alpha) {
+  const row = document.getElementById('legrow');
+  const items = [
+    { color: CUR_COLOR, label: `α = ${alpha}°（当前）`, dash: false },
+    ...REF_ANGLES.map((a,i) => ({ color: REF_COLORS[i], label: `α = ${a}°`, dash: true, hidden: !refVisible[i] })),
+    { color: ZERO_COLOR, label: '零线', dash: true },
+  ];
+  row.innerHTML = items.map(it => {
+    if (it.hidden) return '';
+    const bg = it.dash
+      ? `background: repeating-linear-gradient(90deg,${it.color} 0,${it.color} 4px,transparent 4px,transparent 7px);`
+      : `background:${it.color};`;
+    return `<div class="leg-item"><span class="leg-line" style="${bg}height:${it.dash?'2px':'3px'};width:22px;display:inline-block;border-radius:2px;"></span>${it.label}</div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+//  主更新
+// ════════════════════════════════════════════════
+function update(alpha) {
+  curAlpha  = alpha;
+  curSeries = computeSeries(alpha);
+  document.getElementById('an').textContent = alpha;
+  document.getElementById('sl').value = alpha;
+  document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('on', +b.dataset.v === alpha));
+  updateStats(alpha);
+  buildLegend(alpha);
+  draw();
+}
+
+// ════════════════════════════════════════════════
+//  事件绑定
+// ════════════════════════════════════════════════
+document.getElementById('sl').addEventListener('input', e => update(+e.target.value));
+
+document.getElementById('pg').addEventListener('click', e => {
+  const b = e.target.closest('.pbtn');
+  if (b) update(+b.dataset.v);
+});
+
+document.getElementById('rl').addEventListener('click', e => {
+  const item = e.target.closest('.ritem');
+  if (!item) return;
+  const idx = REF_ANGLES.indexOf(+item.dataset.a);
+  if (idx < 0) return;
+  refVisible[idx] = !refVisible[idx];
+  item.classList.toggle('on', refVisible[idx]);
+  buildLegend(curAlpha);
+  draw();
+});
+
+window.addEventListener('resize', resize);
+
+// ════════════════════════════════════════════════
+//  初始化
+// ════════════════════════════════════════════════
+resize();
+update(15);
+</script>
+<script>
+// 阻止双击缩放（移动端兼容优化）
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function(e) {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, false);
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+if (e.key === 'F12' || 
+(e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+(e.ctrlKey && e.key === 'U') ||
+(e.ctrlKey && e.key === 'S')) {
+e.preventDefault();
+return false;
+}
+});
+
+</script>
+<script>
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || 
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+        (e.ctrlKey && e.key === 'U') ||
+        (e.ctrlKey && e.key === 'S')) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
+
+</body>
+</html>
