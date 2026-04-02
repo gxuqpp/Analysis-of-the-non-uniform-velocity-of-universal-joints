@@ -2,9 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>单十字轴万向节不等速性分析工具</title>
 <style>
 :root {
@@ -24,43 +22,43 @@
   --purple: #bc8cff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--t1);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--t1);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;font-size:16px;min-height:100vh}
 
 /* ── header ── */
 .hdr{background:var(--bg2);border-bottom:1px solid var(--bd);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hdr-ico{width:38px;height:38px;background:linear-gradient(135deg,#1f6feb,#388bfd);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .hdr-ico svg{width:20px;height:20px}
-.hdr-title{font-size:16px;font-weight:700;color:var(--t1)}
-.hdr-sub{font-size:11px;color:var(--t2);margin-top:2px}
-.hdr-badge{font-size:11px;color:var(--blue);background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.25);border-radius:6px;padding:4px 10px;white-space:nowrap;font-family:monospace}
+.hdr-title{font-size:19px;font-weight:700;color:var(--t1)}
+.hdr-sub{font-size:13px;color:var(--t2);margin-top:2px}
+.hdr-badge{font-size:13px;color:var(--blue);background:rgba(88,166,255,.12);border:1px solid rgba(88,166,255,.25);border-radius:6px;padding:4px 10px;white-space:nowrap;font-family:monospace}
 
 /* ── layout ── */
 .main{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 68px)}
 
 /* ── sidebar ── */
 .side{background:var(--bg2);border-right:1px solid var(--bd);padding:20px 16px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
-.sec-ttl{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.sec-ttl{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
 
 .alpha-box{text-align:center;padding:14px 10px;background:var(--bg3);border-radius:10px;border:1px solid var(--bd);margin-bottom:12px}
-.alpha-n{font-family:monospace;font-size:46px;font-weight:500;color:var(--blue);line-height:1}
-.alpha-u{font-size:18px;color:var(--t2);margin-left:2px}
-.alpha-lbl{font-size:12px;color:var(--t2);margin-top:4px}
+.alpha-n{font-family:monospace;font-size:54px;font-weight:500;color:var(--blue);line-height:1}
+.alpha-u{font-size:21px;color:var(--t2);margin-left:2px}
+.alpha-lbl{font-size:14px;color:var(--t2);margin-top:4px}
 
 input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bd2);outline:none;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(88,166,255,.22);cursor:pointer}
-.ticks{display:flex;justify-content:space-between;margin-top:6px;font-family:monospace;font-size:10px;color:var(--t3)}
+.ticks{display:flex;justify-content:space-between;margin-top:6px;font-family:monospace;font-size:12px;color:var(--t3)}
 
 .preset-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.pbtn{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:7px 4px;color:var(--t2);font-family:monospace;font-size:13px;cursor:pointer;text-align:center;transition:.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pbtn{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:7px 4px;color:var(--t2);font-family:monospace;font-size:15px;cursor:pointer;text-align:center;transition:.15s}
 .pbtn:hover{border-color:var(--bd2);color:var(--t1);background:#2d333b}
 .pbtn.on{border-color:var(--blue2);color:var(--blue);background:rgba(31,111,235,.15)}
 
 .ref-list{display:flex;flex-direction:column;gap:5px}
-.ritem{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg3);border-radius:7px;border:1px solid var(--bd);cursor:pointer;transition:.15s;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ritem{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg3);border-radius:7px;border:1px solid var(--bd);cursor:pointer;transition:.15s;user-select:none}
 .ritem:hover{border-color:var(--bd2)}
 .ritem.on{background:#1c2330;border-color:var(--bd2)}
 .rswatch{width:22px;height:3px;border-radius:2px;flex-shrink:0}
-.rlbl{font-family:monospace;font-size:12px;color:var(--t2);flex:1}
+.rlbl{font-family:monospace;font-size:14px;color:var(--t2);flex:1}
 .ritem.on .rlbl{color:var(--t1)}
 .rtog{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--t3);flex-shrink:0;transition:.15s;position:relative}
 .ritem.on .rtog{background:var(--blue);border-color:var(--blue)}
@@ -69,60 +67,45 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .stats-g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .sc{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:9px 11px}
 .sc.full{grid-column:1/-1}
-.sc-n{font-size:10px;color:var(--t3);line-height:1.5;margin-bottom:4px}
-.sc-v{font-family:monospace;font-size:16px;font-weight:500;color:var(--t1)}
+.sc-n{font-size:12px;color:var(--t3);line-height:1.5;margin-bottom:4px}
+.sc-v{font-family:monospace;font-size:18px;font-weight:500;color:var(--t1)}
 .sc-v.hi{color:var(--blue)}
 .sc-v.warn{color:var(--amber)}
 .sc-v.danger{color:var(--red)}
-.sc-u{font-size:11px;color:var(--t2);margin-left:2px}
+.sc-u{font-size:13px;color:var(--t2);margin-left:2px}
 
-.fbox{background:var(--bg3);border:1px solid var(--bd);border-left:3px solid var(--blue2);border-radius:0 8px 8px 0;padding:11px 13px;font-family:monospace;font-size:12px;color:var(--t2);line-height:2}
+.fbox{background:var(--bg3);border:1px solid var(--bd);border-left:3px solid var(--blue2);border-radius:0 8px 8px 0;padding:11px 13px;font-family:monospace;font-size:14px;color:var(--t2);line-height:2}
 .fbox .fh{color:var(--blue)}
-.fbox .fd{font-size:10px;color:var(--t3)}
+.fbox .fd{font-size:12px;color:var(--t3)}
 
 /* ── chart area ── */
 .carea{padding:22px 26px;display:flex;flex-direction:column;gap:16px}
 .chart-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.ctitle{font-size:15px;font-weight:700;color:var(--t1)}
-.cdesc{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5}
+.ctitle{font-size:17px;font-weight:700;color:var(--t1)}
+.cdesc{font-size:14px;color:var(--t2);margin-top:3px;line-height:1.5}
 .leg-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.leg-item{display:flex;align-items:center;gap:6px;font-family:monospace;font-size:11px;color:var(--t2);white-space:nowrap}
+.leg-item{display:flex;align-items:center;gap:6px;font-family:monospace;font-size:13px;color:var(--t2);white-space:nowrap}
 .leg-line{display:inline-block;width:22px;height:2px;border-radius:2px;vertical-align:middle}
 
 .cwrap{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:16px;flex:1;position:relative}
 canvas#mc{display:block;width:100%;cursor:crosshair}
 
-.tooltip-box{position:absolute;background:#1c2330;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:9px 13px;pointer-events:none;font-family:monospace;font-size:12px;color:var(--t1);display:none;z-index:10;min-width:180px;line-height:1.8}
-.tooltip-box .tt-hd{font-size:11px;color:var(--t2);margin-bottom:4px;border-bottom:1px solid var(--bd);padding-bottom:4px}
+.tooltip-box{position:absolute;background:#1c2330;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:9px 13px;pointer-events:none;font-family:monospace;font-size:14px;color:var(--t1);display:none;z-index:10;min-width:180px;line-height:1.8}
+.tooltip-box .tt-hd{font-size:13px;color:var(--t2);margin-bottom:4px;border-bottom:1px solid var(--bd);padding-bottom:4px}
 .tooltip-box .tt-row{display:flex;align-items:center;gap:6px}
 .tt-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
 .anno-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ac{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:11px 13px}
-.ac-t{font-size:11px;color:var(--t3);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.ac-t{font-size:13px;color:var(--t3);margin-bottom:5px;display:flex;align-items:center;gap:5px}
 .ac-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.ac-b{font-size:12px;color:var(--t2);line-height:1.65}
+.ac-b{font-size:14px;color:var(--t2);line-height:1.65}
 .ac-b b{color:var(--t1);font-weight:500}
 
 @media(max-width:860px){
   .main{grid-template-columns:1fr}
   .side{border-right:none;border-bottom:1px solid var(--bd)}
   .anno-g{grid-template-columns:1fr}
-}
-@media(max-width:600px){
-  .hdr{padding:10px 14px;gap:8px}
-  .hdr-title{font-size:14px}
-  .hdr-sub{font-size:10px}
-  .hdr-badge{font-size:10px;padding:3px 8px}
-  .hdr-ico{width:32px;height:32px}
-  .side{padding:14px 12px;gap:14px}
-  .alpha-n{font-size:36px}
-  .preset-g{grid-template-columns:repeat(3,1fr);gap:5px}
-  .pbtn{padding:8px 4px;font-size:14px}
-  .carea{padding:14px 12px;gap:12px}
-  .stats-g{grid-template-columns:1fr 1fr}
-  .sc-v{font-size:14px}
-  input[type=range]::-webkit-slider-thumb{width:22px;height:22px}
 }
 user-select: none
 </style>
@@ -143,7 +126,7 @@ user-select: none
     </div>
     <div>
       <div class="hdr-title">单十字轴万向节不等速性分析工具</div>
-      <div class="hdr-sub">《汽车设计》第5版 · 第四章 4.3节 · 万向传动的运动和受力分析</div>
+      <div class="hdr-sub">《汽车设计》第6版 · 第四章 4.3节 · 万向传动的运动和受力分析</div>
     </div>
   </div>
   <div class="hdr-badge">完全离线 · 零依赖 · 浏览器运行</div>
@@ -203,11 +186,11 @@ user-select: none
       <div class="sec-ttl">实时统计指标</div>
       <div class="stats-g">
         <div class="sc">
-          <div class="sc-n">最大滞后量<br>Δφ_max</div>
+          <div class="sc-n">最大滞后量<br>Δφ_max（正峰）</div>
           <div><span class="sc-v hi" id="sv-max">—</span><span class="sc-u">°</span></div>
         </div>
         <div class="sc">
-          <div class="sc-n">最大超前量<br>|Δφ_min|</div>
+          <div class="sc-n">最大超前量<br>|Δφ_min|（负峰）</div>
           <div><span class="sc-v hi" id="sv-min">—</span><span class="sc-u">°</span></div>
         </div>
         <div class="sc full">
@@ -243,7 +226,7 @@ user-select: none
     <div class="chart-hdr">
       <div>
         <div class="ctitle">两轴转角差 Δφ = φ₁ − φ₂ 与主动轴转角 φ₁ 的关系</div>
-        <div class="cdesc">正值：从动轴滞后（转得慢）&emsp;负值：从动轴超前（转得快）&emsp;夹角越大，波动越剧烈</div>
+        <div class="cdesc">负值：从动轴超前（φ₂ &gt; φ₁，转得快）&emsp;正值：从动轴滞后（φ₂ &lt; φ₁，转得慢）&emsp;夹角越大，波动越剧烈</div>
       </div>
       <div class="leg-row" id="legrow"></div>
     </div>
@@ -259,7 +242,7 @@ user-select: none
     <div class="anno-g">
       <div class="ac">
         <div class="ac-t"><div class="ac-dot" style="background:#f85149"></div>每转变化两次</div>
-        <div class="ac-b">Δφ 曲线在 0°~360° 内有<b>两个正峰和两个负峰</b>，峰值约在 φ₁ = 45°、135°、225°、315° 附近——这正是十字轴万向节不等速性每转变化两次的本质特征。</div>
+        <div class="ac-b">Δφ 曲线在 0°~360° 内有<b>两个负峰和两个正峰</b>，负峰约在 φ₁ = 45°、225° 附近（从动轴超前），正峰约在 135°、315° 附近（从动轴滞后）——这正是十字轴万向节不等速性每转变化两次的本质特征。</div>
       </div>
       <div class="ac">
         <div class="ac-t"><div class="ac-dot" style="background:#d29922"></div>夹角影响规律</div>
@@ -309,7 +292,7 @@ function computeSeries(alphaDeg) {
   const xs = [], ys = [];
   for (let s = 0; s < 4; s++) {
     const base = s * 90;
-    const sign = (s % 2 === 0) ? 1 : -1;
+    const sign = (s % 2 === 0) ? -1 : 1;
     for (let i = 0; i < PTS; i++) {
       const xi = base + i * 90 / (PTS - 1);
       const yi = sign * c[i];
@@ -404,13 +387,7 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(ml, cy); ctx.lineTo(ml + pw, cy); ctx.stroke();
   }
 
-  // ── 零轴 ──
-  ctx.strokeStyle = ZERO_COLOR;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([5, 4]);
-  const cy0 = py(0);
-  ctx.beginPath(); ctx.moveTo(ml, cy0); ctx.lineTo(ml + pw, cy0); ctx.stroke();
-  ctx.setLineDash([]);
+  // ── 零轴（x轴即为零线，不再单独绘虚线）已合并到轴线绘制 ──
 
   // ── 参考曲线 ──
   REF_ANGLES.forEach((_, i) => {
@@ -459,20 +436,35 @@ function draw() {
   ctx.strokeStyle = 'rgba(255,255,255,0.15)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph + 4); // y轴
-  ctx.moveTo(ml - 4, mt + ph); ctx.lineTo(ml + pw, mt + ph); // x轴
+  ctx.moveTo(ml, mt); ctx.lineTo(ml, mt + ph + 4); // y轴（竖线，贯穿全图）
+  ctx.moveTo(ml - 4, py(0)); ctx.lineTo(ml + pw, py(0)); // x轴在 y=0 零线处
+  ctx.moveTo(ml, mt + ph); ctx.lineTo(ml + pw, mt + ph); // 图底边框线
   ctx.stroke();
 
-  // ── X 轴刻度和标签 ──
+  // 零轴虚线（叠加在实线上，增强可见度）
+  ctx.strokeStyle = ZERO_COLOR;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(ml, py(0)); ctx.lineTo(ml + pw, py(0)); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // ── X 轴刻度和标签（刻度在零线 py(0) 处，标签在图底部，负值区域完整呈现）──
   ctx.fillStyle = TICK_COLOR;
-  ctx.font = '11px monospace';
+  ctx.font = '13px monospace';
   ctx.textAlign = 'center';
   for (let x = 0; x <= 360; x += 45) {
     const cx = px(x);
+    // 零线处的刻度十字
+    ctx.beginPath();
+    ctx.moveTo(cx, py(0) - 4); ctx.lineTo(cx, py(0) + 4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+    // 图底的短刻度线
     ctx.beginPath();
     ctx.moveTo(cx, mt + ph); ctx.lineTo(cx, mt + ph + 5);
     ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillText(x + '°', cx, mt + ph + 17);
+    // 标签放在图底部，不遮挡负值曲线
+    ctx.fillStyle = TICK_COLOR;
+    ctx.fillText(x + '°', cx, mt + ph + 18);
   }
 
   // ── Y 轴刻度和标签 ──
@@ -485,13 +477,13 @@ function draw() {
     ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
     const lbl = Math.abs(y) < 1e-9 ? '0°' : y.toFixed(ymax < 1 ? 2 : 1) + '°';
     ctx.fillStyle = TICK_COLOR;
-    ctx.font = '11px monospace';
+    ctx.font = '13px monospace';
     ctx.fillText(lbl, ml - 8, cy + 4);
   }
 
   // ── 轴标题 ──
   ctx.fillStyle = AXIS_COLOR;
-  ctx.font = '12px "Microsoft YaHei",sans-serif';
+  ctx.font = '14px "Microsoft YaHei",sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('主动轴转角  φ₁ / °', ml + pw / 2, H - 6);
 
@@ -579,11 +571,11 @@ function updateStats(alpha) {
   const a = alpha * Math.PI / 180;
   const K = Math.sin(a) * Math.tan(a);
 
-  // Δφ_max 在第一象限（段0）找最大值，位置在 45° 附近
+  // Δφ_max 在第二象限（段1，90~180°）找最大值，位置在 135° 附近
   const c = seg0(alpha);
-  let maxV = 0, maxPos = 45;
+  let maxV = 0, maxPos = 135;
   c.forEach((v, i) => {
-    if (v > maxV) { maxV = v; maxPos = i * 90 / (PTS - 1); }
+    if (v > maxV) { maxV = v; maxPos = 90 + i * 90 / (PTS - 1); }
   });
 
   document.getElementById('sv-max').textContent = maxV.toFixed(3);
@@ -658,17 +650,6 @@ window.addEventListener('resize', resize);
 // ════════════════════════════════════════════════
 resize();
 update(15);
-</script>
-<script>
-// 阻止双击缩放（移动端兼容优化）
-let lastTouchEnd = 0;
-document.addEventListener('touchend', function(e) {
-  const now = Date.now();
-  if (now - lastTouchEnd <= 300) {
-    e.preventDefault();
-  }
-  lastTouchEnd = now;
-}, false);
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
 if (e.key === 'F12' || 
